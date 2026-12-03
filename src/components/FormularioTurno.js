@@ -26,6 +26,10 @@ export default function FormularioTurno({ turno, onCerrar }) {
       setError(`Ya hay un turno el ${dia} de ${franja}`)
       return
     }
+    if (datos.reservas.some((r) => r.dia === dia && r.franja === franja)) {
+      setError('Hay reservas de acceso libre en esa franja')
+      return
+    }
     const nuevo = {
       id: turno?.id ?? Date.now().toString(),
       asignatura,

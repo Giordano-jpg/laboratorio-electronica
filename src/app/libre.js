@@ -1,19 +1,99 @@
-import { Text, View, StyleSheet } from 'react-native'
+import { FlatList, Pressable, Text, TextInput, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
+import { AFORO_MAXIMO, DIAS } from '../data/datosIniciales'
+import { franjasLibres, plazasOcupadas, reservaDe } from '../utils/reservas'
+import { colores, estilos } from '../estilos'
 
 export default function AccesoLibre() {
-  const { rol, datos } = useApp()
+  const { rol, usuario, setUsuario, datos, actualizar } = useApp()
+
+  const esAlumno = rol === 'alumno'
+  const nombre = usuario.trim()
+
+  const reservar = (dia, franja) => {
+    // El aforo se comprueba aquí además de desactivar el botón
+    if (plazasOcupadas(datos.reservas, dia, franja) >= AFORO_MAXIMO) return
+    const nueva = { id: Date.now().toString(), dia, franja, alumno: nombre }
+    actualizar('reservas', (reservas) => [...reservas, nueva])
+  }
+
+  const cancelar = (reserva) => {
+    actualizar('reservas', (reservas) => reservas.filter((r) => r.id !== reserva.id))
+  }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Acceso libre</Text>
-      <Text>Rol actual: {rol}</Text>
-      <Text>Reservas: {datos.reservas.length}</Text>
+    <View style={estilos.pantalla}>
+      <FlatList
+        data={DIAS}
+        keyExtractor={(dia) => dia}
+        contentContainerStyle={estilos.contenido}
+        ListHeaderComponent={
+          <View style={styles.cabecera}>
+            <Text style={estilos.suave}>
+              Franjas sin clase. Aforo máximo: {AFORO_MAXIMO} plazas por franja.
+            </Text>
+            {esAlumno ? (
+              <>
+                <Text style={estilos.suave}>Tu nombre</Text>
+                <TextInput style={estilos.input} value={usuario} onChangeText={setUsuario} />
+              </>
+            ) : (
+              <Text style={estilos.suave}>Solo los alumnos pueden reservar plaza.</Text>
+            )}
+          </View>
+        }
+        renderItem={({ item: dia }) => {
+          const libres = franjasLibres(datos.turnos, dia)
+          return (
+            <View style={styles.dia}>
+              <Text style={estilos.titulo}>{dia}</Text>
+              {libres.length === 0 ? (
+                <Text style={estilos.suave}>Sin franjas libres</Text>
+              ) : (
+                libres.map((franja) => {
+                  const ocupadas = plazasOcupadas(datos.reservas, dia, franja)
+                  const mia = reservaDe(datos.reservas, dia, franja, nombre)
+                  const completo = ocupadas >= AFORO_MAXIMO
+                  return (
+                    <View key={franja} style={[estilos.tarjeta, styles.fila]}>
+                      <View>
+                        <Text style={styles.franja}>{franja}</Text>
+                        <Text style={completo ? estilos.error : estilos.suave}>
+                          {completo ? 'Completo' : `${ocupadas}/${AFORO_MAXIMO} plazas ocupadas`}
+                        </Text>
+                      </View>
+                      {esAlumno &&
+                        (mia ? (
+                          <Pressable style={styles.cancelar} onPress={() => cancelar(mia)}>
+                            <Text style={estilos.botonPeligroTexto}>Cancelar</Text>
+                          </Pressable>
+                        ) : (
+                          <Pressable
+                            style={[styles.reservar, (completo || !nombre) && styles.desactivado]}
+                            disabled={completo || !nombre}
+                            onPress={() => reservar(dia, franja)}
+                          >
+                            <Text style={estilos.botonTexto}>Reservar</Text>
+                          </Pressable>
+                        ))}
+                    </View>
+                  )
+                })
+              )}
+            </View>
+          )
+        }}
+      />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  titulo: { fontSize: 22, fontWeight: 'bold' },
+  cabecera: { gap: 6 },
+  dia: { marginTop: 12, gap: 6 },
+  fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  franja: { color: colores.primario, fontWeight: '600' },
+  reservar: { backgroundColor: colores.primario, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 8 },
+  cancelar: { borderWidth: 1, borderColor: colores.peligro, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 8 },
+  desactivado: { opacity: 0.4 },
 })

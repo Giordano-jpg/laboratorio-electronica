@@ -11,6 +11,7 @@ export const useApp = () => useContext(AppContext)
 
 export const AppProvider = ({ children }) => {
   const [rol, setRol] = useState('alumno')
+  const [usuario, setUsuario] = useState('Alumno 1')
   const [datos, setDatos] = useState(DATOS_INICIALES)
   const [loaded, setLoaded] = useState(false)
 
@@ -21,6 +22,7 @@ export const AppProvider = ({ children }) => {
         if (guardado) {
           const parsed = JSON.parse(guardado)
           setRol(parsed.rol)
+          if (parsed.usuario) setUsuario(parsed.usuario)
           setDatos(parsed.datos)
         }
       })
@@ -29,15 +31,15 @@ export const AppProvider = ({ children }) => {
 
   // Cada vez que cambian, se guardan (solo cuando ya se han cargado)
   useEffect(() => {
-    if (loaded) AsyncStorage.setItem(CLAVE, JSON.stringify({ rol, datos }))
-  }, [rol, datos, loaded])
+    if (loaded) AsyncStorage.setItem(CLAVE, JSON.stringify({ rol, usuario, datos }))
+  }, [rol, usuario, datos, loaded])
 
   // Cambia una lista de datos: actualizar('turnos', (turnos) => [...turnos, nuevo])
   const actualizar = (clave, funcion) => {
     setDatos((prev) => ({ ...prev, [clave]: funcion(prev[clave]) }))
   }
 
-  const value = { rol, setRol, datos, actualizar }
+  const value = { rol, setRol, usuario, setUsuario, datos, actualizar }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

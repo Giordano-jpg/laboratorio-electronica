@@ -5,7 +5,7 @@ export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
 // Cada turno ocupa una franja completa, así dos turnos se solapan si coinciden día y franja
 export const FRANJAS = ['09:00-11:00', '11:00-13:00', '15:00-17:00', '17:00-19:00']
 
-export const AFORO_MAXIMO = 8
+export const AFORO_MAXIMO = 6
 
 export const ASIGNATURAS = [
   'Electrónica Analógica',
