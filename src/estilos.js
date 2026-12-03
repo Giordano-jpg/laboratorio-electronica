@@ -1,0 +1,61 @@
+import { StyleSheet } from 'react-native'
+
+export const colores = {
+  fondo: '#f4f6f8',
+  tarjeta: '#ffffff',
+  texto: '#111111',
+  suave: '#666666',
+  borde: '#d0d5dd',
+  primario: '#0b5ed7',
+  primarioClaro: '#e6f0ff',
+  peligro: '#c62828',
+}
+
+// Estilos compartidos por todas las pantallas
+export const estilos = StyleSheet.create({
+  pantalla: { flex: 1, backgroundColor: colores.fondo },
+  contenido: { padding: 16, gap: 8 },
+  titulo: { fontSize: 18, fontWeight: 'bold', color: colores.texto },
+  texto: { color: colores.texto },
+  suave: { color: colores.suave },
+  error: { color: colores.peligro },
+  tarjeta: {
+    backgroundColor: colores.tarjeta,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    padding: 12,
+    gap: 2,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderRadius: 8,
+    padding: 10,
+    color: colores.texto,
+    backgroundColor: colores.tarjeta,
+  },
+  boton: {
+    backgroundColor: colores.primario,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  botonTexto: { color: '#fff', fontWeight: '600' },
+  botonSecundario: {
+    borderWidth: 1,
+    borderColor: colores.borde,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  botonSecundarioTexto: { color: colores.texto, fontWeight: '600' },
+  botonPeligro: {
+    borderWidth: 1,
+    borderColor: colores.peligro,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  botonPeligroTexto: { color: colores.peligro, fontWeight: '600' },
+})
