@@ -1,0 +1,43 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { DATOS_INICIALES } from '../data/datosIniciales'
+
+const CLAVE = 'laboratorio-datos'
+
+const AppContext = createContext()
+
+// Hook personalizado para usar el contexto desde cualquier pantalla
+export const useApp = () => useContext(AppContext)
+
+export const AppProvider = ({ children }) => {
+  const [rol, setRol] = useState('alumno')
+  const [datos, setDatos] = useState(DATOS_INICIALES)
+  const [loaded, setLoaded] = useState(false)
+
+  // Al iniciar, se cargan los datos guardados (AsyncStorage es asíncrono, por eso el then)
+  useEffect(() => {
+    AsyncStorage.getItem(CLAVE)
+      .then((guardado) => {
+        if (guardado) {
+          const parsed = JSON.parse(guardado)
+          setRol(parsed.rol)
+          setDatos(parsed.datos)
+        }
+      })
+      .finally(() => setLoaded(true))
+  }, [])
+
+  // Cada vez que cambian, se guardan (solo cuando ya se han cargado)
+  useEffect(() => {
+    if (loaded) AsyncStorage.setItem(CLAVE, JSON.stringify({ rol, datos }))
+  }, [rol, datos, loaded])
+
+  // Cambia una lista de datos: actualizar('turnos', (turnos) => [...turnos, nuevo])
+  const actualizar = (clave, funcion) => {
+    setDatos((prev) => ({ ...prev, [clave]: funcion(prev[clave]) }))
+  }
+
+  const value = { rol, setRol, datos, actualizar }
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
+}
