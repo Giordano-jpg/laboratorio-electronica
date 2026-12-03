@@ -9,6 +9,7 @@ export const colores = {
   primario: '#0b5ed7',
   primarioClaro: '#e6f0ff',
   peligro: '#c62828',
+  aviso: '#b26a00',
 }
 
 // Estilos compartidos por todas las pantallas
