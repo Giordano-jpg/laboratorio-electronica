@@ -23,7 +23,8 @@ export const AppProvider = ({ children }) => {
           const parsed = JSON.parse(guardado)
           setRol(parsed.rol)
           if (parsed.usuario) setUsuario(parsed.usuario)
-          setDatos(parsed.datos)
+          // Se completan con los valores iniciales por si se guardaron con una versión anterior
+          setDatos({ ...DATOS_INICIALES, ...parsed.datos })
         }
       })
       .finally(() => setLoaded(true))

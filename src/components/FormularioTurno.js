@@ -47,6 +47,7 @@ export default function FormularioTurno({ turno, onCerrar }) {
   const eliminar = () => {
     confirmar('Eliminar turno', '¿Seguro que quieres eliminarlo?', () => {
       actualizar('turnos', (turnos) => turnos.filter((t) => t.id !== turno.id))
+      actualizar('asignaciones', (lista) => lista.filter((a) => a.refId !== turno.id))
       onCerrar()
     }, 'Eliminar')
   }

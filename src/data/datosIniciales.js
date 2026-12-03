@@ -35,6 +35,7 @@ export const DATOS_INICIALES = {
     { id: 'p5', nombre: 'Puesto 5', estado: 'libre' },
     { id: 'p6', nombre: 'Puesto 6', estado: 'libre' },
   ],
+  asignaciones: [],
   incidencias: [],
   partes: [],
 }

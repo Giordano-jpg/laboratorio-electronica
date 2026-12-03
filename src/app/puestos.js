@@ -1,19 +1,22 @@
-import { Text, View, StyleSheet } from 'react-native'
-import { useApp } from '../context/AppContext'
+import { useState } from 'react'
+import { View } from 'react-native'
+import Opciones from '../components/Opciones'
+import MapaPuestos from '../components/MapaPuestos'
+import Incidencias from '../components/Incidencias'
+import { estilos } from '../estilos'
+
+const SECCIONES = ['Mapa', 'Incidencias y partes']
 
 export default function Puestos() {
-  const { rol, datos } = useApp()
+  const [seccion, setSeccion] = useState(SECCIONES[0])
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Puestos de trabajo</Text>
-      <Text>Rol actual: {rol}</Text>
-      <Text>Puestos: {datos.puestos.length}</Text>
+    <View style={estilos.pantalla}>
+      <View style={{ padding: 16, paddingBottom: 0 }}>
+        <Opciones opciones={SECCIONES} valor={seccion} onCambiar={setSeccion} />
+      </View>
+      {seccion === 'Mapa' && <MapaPuestos />}
+      {seccion === 'Incidencias y partes' && <Incidencias />}
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  titulo: { fontSize: 22, fontWeight: 'bold' },
-})

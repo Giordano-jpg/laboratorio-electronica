@@ -17,8 +17,15 @@ export default function AccesoLibre() {
     actualizar('reservas', (reservas) => [...reservas, nueva])
   }
 
+  // Nombre del puesto que el administrador ha asignado a una reserva (si lo hay)
+  const puestoDe = (reserva) => {
+    const asignacion = datos.asignaciones.find((a) => a.tipo === 'reserva' && a.refId === reserva.id)
+    return datos.puestos.find((p) => p.id === asignacion?.puestoId)?.nombre
+  }
+
   const cancelar = (reserva) => {
     actualizar('reservas', (reservas) => reservas.filter((r) => r.id !== reserva.id))
+    actualizar('asignaciones', (lista) => lista.filter((a) => a.refId !== reserva.id))
   }
 
   return (
@@ -61,6 +68,7 @@ export default function AccesoLibre() {
                         <Text style={completo ? estilos.error : estilos.suave}>
                           {completo ? 'Completo' : `${ocupadas}/${AFORO_MAXIMO} plazas ocupadas`}
                         </Text>
+                        {mia && puestoDe(mia) && <Text style={estilos.texto}>Puesto asignado: {puestoDe(mia)}</Text>}
                       </View>
                       {esAlumno &&
                         (mia ? (
