@@ -1,18 +1,19 @@
-import { Pressable, Text, View, StyleSheet } from 'react-native'
+import { Text, View, StyleSheet } from 'react-native'
 import { colores } from '../estilos'
+import Pulsable from './Pulsable'
 
 // Fila de botones para elegir un valor entre varios (como un select)
 export default function Opciones({ opciones, valor, onCambiar }) {
   return (
     <View style={styles.fila}>
       {opciones.map((opcion) => (
-        <Pressable
+        <Pulsable
           key={opcion}
           onPress={() => onCambiar(opcion)}
           style={[styles.chip, opcion === valor && styles.chipActivo]}
         >
           <Text style={[styles.texto, opcion === valor && styles.textoActivo]}>{opcion}</Text>
-        </Pressable>
+        </Pulsable>
       ))}
     </View>
   )

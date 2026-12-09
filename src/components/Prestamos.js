@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { FlatList, Pressable, Text, TextInput, View, StyleSheet } from 'react-native'
+import { FlatList, Text, TextInput, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { aEntero } from '../utils/inventario'
 import { colores, estilos } from '../estilos'
 import Opciones from './Opciones'
+import Pulsable from './Pulsable'
+import { nuevoId } from '../utils/id'
 
 export default function Prestamos() {
   const { rol, datos, actualizar } = useApp()
@@ -42,7 +44,7 @@ export default function Prestamos() {
     actualizar('prestamos', (lista) => [
       ...lista,
       {
-        id: Date.now().toString(),
+        id: nuevoId(),
         materialId: material.id,
         persona: persona.trim(),
         cantidad: unidades,
@@ -98,9 +100,9 @@ export default function Prestamos() {
                 placeholder="Cantidad"
               />
               {error ? <Text style={estilos.error}>{error}</Text> : null}
-              <Pressable style={estilos.boton} onPress={registrar}>
+              <Pulsable style={estilos.boton} onPress={registrar}>
                 <Text style={estilos.botonTexto}>Registrar préstamo</Text>
-              </Pressable>
+              </Pulsable>
             </View>
           ) : (
             <Text style={estilos.suave}>Solo el administrador registra préstamos y devoluciones.</Text>
@@ -121,9 +123,9 @@ export default function Prestamos() {
               </Text>
             </View>
             {esAdmin && !p.devuelto && (
-              <Pressable style={styles.devolver} onPress={() => devolver(p)}>
+              <Pulsable style={styles.devolver} onPress={() => devolver(p)}>
                 <Text style={estilos.botonTexto}>Devolver</Text>
-              </Pressable>
+              </Pulsable>
             )}
           </View>
         )}

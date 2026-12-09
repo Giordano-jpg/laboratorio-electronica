@@ -1,6 +1,7 @@
-import { Pressable, Text, StyleSheet } from 'react-native'
+import { Text, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
-import { ROLES } from '../data/datosIniciales'
+import { NOMBRE_ROL, ROLES } from '../data/datosIniciales'
+import Pulsable from './Pulsable'
 
 // Botón de la cabecera: cada pulsación pasa al siguiente rol
 export default function SelectorRol() {
@@ -11,9 +12,9 @@ export default function SelectorRol() {
   }
 
   return (
-    <Pressable onPress={siguiente} style={styles.boton}>
-      <Text style={styles.texto}>Rol: {rol}</Text>
-    </Pressable>
+    <Pulsable onPress={siguiente} style={styles.boton} hitSlop={8}>
+      <Text style={styles.texto}>Rol: {NOMBRE_ROL[rol]}</Text>
+    </Pulsable>
   )
 }
 

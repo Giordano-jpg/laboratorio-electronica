@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native'
+import { Platform, StyleSheet } from 'react-native'
 
 export const colores = {
   fondo: '#f4f6f8',
@@ -27,6 +27,12 @@ export const estilos = StyleSheet.create({
     borderColor: colores.borde,
     padding: 12,
     gap: 2,
+    // Las sombras se escriben distinto en cada plataforma
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 3 },
+      android: { elevation: 2 },
+      default: { boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
+    }),
   },
   input: {
     borderWidth: 1,

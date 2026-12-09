@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { Modal, Pressable, ScrollView, Text, TextInput, View, StyleSheet } from 'react-native'
+import { Text, TextInput } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { ASIGNATURAS, DIAS, FRANJAS } from '../data/datosIniciales'
 import { haySolape } from '../utils/turnos'
 import { confirmar } from '../utils/confirmar'
-import { colores, estilos } from '../estilos'
+import { estilos } from '../estilos'
+import HojaModal from './HojaModal'
 import Opciones from './Opciones'
+import Pulsable from './Pulsable'
+import { nuevoId } from '../utils/id'
 
 // turno = null para crear uno nuevo, o el turno que se edita
 export default function FormularioTurno({ turno, onCerrar }) {
@@ -31,7 +34,7 @@ export default function FormularioTurno({ turno, onCerrar }) {
       return
     }
     const nuevo = {
-      id: turno?.id ?? Date.now().toString(),
+      id: turno?.id ?? nuevoId(),
       asignatura,
       profesor: profesor.trim(),
       grupo: grupo.trim(),
@@ -53,52 +56,37 @@ export default function FormularioTurno({ turno, onCerrar }) {
   }
 
   return (
-    <Modal animationType="slide" transparent onRequestClose={onCerrar}>
-      <View style={styles.fondo}>
-        <ScrollView style={styles.hoja} contentContainerStyle={styles.contenido}>
-          <Text style={estilos.titulo}>{turno ? 'Editar turno' : 'Nuevo turno'}</Text>
+    <HojaModal onCerrar={onCerrar}>
+      <Text style={estilos.titulo}>{turno ? 'Editar turno' : 'Nuevo turno'}</Text>
 
-          <Text style={estilos.suave}>Asignatura</Text>
-          <Opciones opciones={ASIGNATURAS} valor={asignatura} onCambiar={setAsignatura} />
+      <Text style={estilos.suave}>Asignatura</Text>
+      <Opciones opciones={ASIGNATURAS} valor={asignatura} onCambiar={setAsignatura} />
 
-          <Text style={estilos.suave}>Profesor</Text>
-          <TextInput style={estilos.input} value={profesor} onChangeText={setProfesor} placeholder="Nombre del profesor" />
+      <Text style={estilos.suave}>Profesor</Text>
+      <TextInput style={estilos.input} value={profesor} onChangeText={setProfesor} placeholder="Nombre del profesor" />
 
-          <Text style={estilos.suave}>Grupo</Text>
-          <TextInput style={estilos.input} value={grupo} onChangeText={setGrupo} placeholder="Por ejemplo, A" />
+      <Text style={estilos.suave}>Grupo</Text>
+      <TextInput style={estilos.input} value={grupo} onChangeText={setGrupo} placeholder="Por ejemplo, A" />
 
-          <Text style={estilos.suave}>Día</Text>
-          <Opciones opciones={DIAS} valor={dia} onCambiar={setDia} />
+      <Text style={estilos.suave}>Día</Text>
+      <Opciones opciones={DIAS} valor={dia} onCambiar={setDia} />
 
-          <Text style={estilos.suave}>Franja horaria</Text>
-          <Opciones opciones={FRANJAS} valor={franja} onCambiar={setFranja} />
+      <Text style={estilos.suave}>Franja horaria</Text>
+      <Opciones opciones={FRANJAS} valor={franja} onCambiar={setFranja} />
 
-          {error ? <Text style={estilos.error}>{error}</Text> : null}
+      {error ? <Text style={estilos.error}>{error}</Text> : null}
 
-          <Pressable style={estilos.boton} onPress={guardar}>
-            <Text style={estilos.botonTexto}>Guardar</Text>
-          </Pressable>
-          {turno ? (
-            <Pressable style={estilos.botonPeligro} onPress={eliminar}>
-              <Text style={estilos.botonPeligroTexto}>Eliminar turno</Text>
-            </Pressable>
-          ) : null}
-          <Pressable style={estilos.botonSecundario} onPress={onCerrar}>
-            <Text style={estilos.botonSecundarioTexto}>Cancelar</Text>
-          </Pressable>
-        </ScrollView>
-      </View>
-    </Modal>
+      <Pulsable style={estilos.boton} onPress={guardar}>
+        <Text style={estilos.botonTexto}>Guardar</Text>
+      </Pulsable>
+      {turno ? (
+        <Pulsable style={estilos.botonPeligro} onPress={eliminar}>
+          <Text style={estilos.botonPeligroTexto}>Eliminar turno</Text>
+        </Pulsable>
+      ) : null}
+      <Pulsable style={estilos.botonSecundario} onPress={onCerrar}>
+        <Text style={estilos.botonSecundarioTexto}>Cancelar</Text>
+      </Pulsable>
+    </HojaModal>
   )
 }
-
-const styles = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  hoja: {
-    backgroundColor: colores.fondo,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    maxHeight: '90%',
-  },
-  contenido: { padding: 16, gap: 8 },
-})

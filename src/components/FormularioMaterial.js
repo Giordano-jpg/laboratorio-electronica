@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Modal, Pressable, ScrollView, Text, TextInput, View, StyleSheet } from 'react-native'
+import { Switch, Text, TextInput, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { aEntero } from '../utils/inventario'
 import { confirmar } from '../utils/confirmar'
-import { colores, estilos } from '../estilos'
-import Opciones from './Opciones'
+import { estilos } from '../estilos'
+import HojaModal from './HojaModal'
+import Pulsable from './Pulsable'
+import { nuevoId } from '../utils/id'
 
 // material = null para dar de alta uno nuevo, o el material que se edita
 export default function FormularioMaterial({ material, onCerrar }) {
@@ -36,7 +38,7 @@ export default function FormularioMaterial({ material, onCerrar }) {
       return
     }
     const nuevo = {
-      id: material?.id ?? Date.now().toString(),
+      id: material?.id ?? nuevoId(),
       nombre: nombre.trim(),
       categoria: categoria.trim(),
       cantidad: unidades,
@@ -63,55 +65,49 @@ export default function FormularioMaterial({ material, onCerrar }) {
   }
 
   return (
-    <Modal animationType="slide" transparent onRequestClose={onCerrar}>
-      <View style={styles.fondo}>
-        <ScrollView style={styles.hoja} contentContainerStyle={styles.contenido}>
-          <Text style={estilos.titulo}>{material ? 'Editar material' : 'Nuevo material'}</Text>
+    <HojaModal onCerrar={onCerrar}>
+      <Text style={estilos.titulo}>{material ? 'Editar material' : 'Nuevo material'}</Text>
 
-          <Text style={estilos.suave}>Nombre</Text>
-          <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} />
+      <Text style={estilos.suave}>Nombre</Text>
+      <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} />
 
-          <Text style={estilos.suave}>Categoría</Text>
-          <TextInput style={estilos.input} value={categoria} onChangeText={setCategoria} placeholder="Componentes, Instrumentos..." />
+      <Text style={estilos.suave}>Categoría</Text>
+      <TextInput style={estilos.input} value={categoria} onChangeText={setCategoria} placeholder="Componentes, Instrumentos..." />
 
-          <Text style={estilos.suave}>Cantidad en stock</Text>
-          <TextInput style={estilos.input} value={cantidad} onChangeText={setCantidad} keyboardType="numeric" />
+      <Text style={estilos.suave}>Cantidad en stock</Text>
+      <TextInput style={estilos.input} value={cantidad} onChangeText={setCantidad} keyboardType="numeric" />
 
-          <Text style={estilos.suave}>Stock mínimo (por debajo se avisa)</Text>
-          <TextInput style={estilos.input} value={minimo} onChangeText={setMinimo} keyboardType="numeric" />
+      <Text style={estilos.suave}>Stock mínimo (por debajo se avisa)</Text>
+      <TextInput style={estilos.input} value={minimo} onChangeText={setMinimo} keyboardType="numeric" />
 
-          <Text style={estilos.suave}>Ubicación</Text>
-          <TextInput style={estilos.input} value={ubicacion} onChangeText={setUbicacion} />
+      <Text style={estilos.suave}>Ubicación</Text>
+      <TextInput style={estilos.input} value={ubicacion} onChangeText={setUbicacion} />
 
-          <Text style={estilos.suave}>Estado</Text>
-          <Opciones opciones={['operativo', 'defectuoso']} valor={estado} onCambiar={setEstado} />
-
-          {error ? <Text style={estilos.error}>{error}</Text> : null}
-
-          <Pressable style={estilos.boton} onPress={guardar}>
-            <Text style={estilos.botonTexto}>Guardar</Text>
-          </Pressable>
-          {material ? (
-            <Pressable style={estilos.botonPeligro} onPress={eliminar}>
-              <Text style={estilos.botonPeligroTexto}>Dar de baja</Text>
-            </Pressable>
-          ) : null}
-          <Pressable style={estilos.botonSecundario} onPress={onCerrar}>
-            <Text style={estilos.botonSecundarioTexto}>Cancelar</Text>
-          </Pressable>
-        </ScrollView>
+      <View style={styles.interruptor}>
+        <Text style={estilos.texto}>Marcar como defectuoso</Text>
+        <Switch
+          value={estado === 'defectuoso'}
+          onValueChange={(activo) => setEstado(activo ? 'defectuoso' : 'operativo')}
+        />
       </View>
-    </Modal>
+
+      {error ? <Text style={estilos.error}>{error}</Text> : null}
+
+      <Pulsable style={estilos.boton} onPress={guardar}>
+        <Text style={estilos.botonTexto}>Guardar</Text>
+      </Pulsable>
+      {material ? (
+        <Pulsable style={estilos.botonPeligro} onPress={eliminar}>
+          <Text style={estilos.botonPeligroTexto}>Dar de baja</Text>
+        </Pulsable>
+      ) : null}
+      <Pulsable style={estilos.botonSecundario} onPress={onCerrar}>
+        <Text style={estilos.botonSecundarioTexto}>Cancelar</Text>
+      </Pulsable>
+    </HojaModal>
   )
 }
 
 const styles = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  hoja: {
-    backgroundColor: colores.fondo,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    maxHeight: '90%',
-  },
-  contenido: { padding: 16, gap: 8 },
+  interruptor: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
 })

@@ -1,30 +1,25 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, View, useWindowDimensions, StyleSheet } from 'react-native'
+import { ScrollView, Text, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { DIAS, FRANJAS } from '../data/datosIniciales'
 import { estadoPuesto, turnoEn } from '../utils/puestos'
-import { colores, estilos } from '../estilos'
+import { estilos } from '../estilos'
 import Opciones from './Opciones'
 import DetallePuesto from './DetallePuesto'
+import PlanoLaboratorio, { ESTADOS } from './PlanoLaboratorio'
 
-const COLOR_ESTADO = {
-  libre: '#2e7d32',
-  ocupado: colores.primario,
-  reservado: colores.aviso,
-  averiado: colores.peligro,
-}
-
-// Mapa de puestos: su estado depende de la franja que se elija
+// Mapa del laboratorio: el estado de cada puesto depende del día y la franja elegidos
 export default function MapaPuestos() {
   const { datos } = useApp()
-  const { width } = useWindowDimensions()
   const [dia, setDia] = useState(DIAS[0])
   const [franja, setFranja] = useState(FRANJAS[0])
   const [seleccionado, setSeleccionado] = useState(null)
 
   const turno = turnoEn(datos, dia, franja)
-  // En pantallas anchas caben tres columnas
-  const ancho = width > 600 ? '32%' : '48%'
+  const estados = datos.puestos.map((p) => ({ puesto: p, ...estadoPuesto(datos, p, dia, franja) }))
+  const recuento = (estado) => estados.filter((e) => e.estado === estado).length
+  // Ubicaciones del inventario (armarios y estanterías), sin repetir
+  const ubicaciones = [...new Set(datos.material.map((m) => m.ubicacion))]
 
   return (
     <View style={estilos.pantalla}>
@@ -34,48 +29,40 @@ export default function MapaPuestos() {
         <Text style={estilos.suave}>Franja horaria</Text>
         <Opciones opciones={FRANJAS} valor={franja} onCambiar={setFranja} />
 
-        <Text style={estilos.texto}>
-          {turno
-            ? `Clase: ${turno.asignatura} (${turno.profesor}, grupo ${turno.grupo})`
-            : 'Acceso libre: no hay clase en esta franja'}
-        </Text>
-
-        <View style={styles.rejilla}>
-          {datos.puestos.map((puesto) => {
-            const actual = estadoPuesto(datos, puesto, dia, franja)
-            return (
-              <Pressable
-                key={puesto.id}
-                style={[
-                  estilos.tarjeta,
-                  styles.puesto,
-                  { width: ancho, borderLeftColor: COLOR_ESTADO[actual.estado] },
-                ]}
-                onPress={() => setSeleccionado(puesto)}
-              >
-                <Text style={styles.nombre}>{puesto.nombre}</Text>
-                <Text style={{ color: COLOR_ESTADO[actual.estado], fontWeight: '600' }}>{actual.estado}</Text>
-                {actual.detalle ? <Text style={estilos.suave}>{actual.detalle}</Text> : null}
-              </Pressable>
-            )
-          })}
+        <View style={[estilos.tarjeta, styles.resumen]}>
+          <Text style={estilos.texto}>
+            {turno
+              ? `Clase: ${turno.asignatura} (${turno.profesor}, grupo ${turno.grupo})`
+              : 'Acceso libre: no hay clase en esta franja'}
+          </Text>
+          <View style={styles.leyenda}>
+            {Object.keys(ESTADOS).map((estado) => (
+              <View key={estado} style={styles.itemLeyenda}>
+                <View style={[styles.muestra, { backgroundColor: ESTADOS[estado].color }]} />
+                <Text style={[estilos.texto, styles.capital]}>
+                  {estado} ({recuento(estado)})
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
+
+        <PlanoLaboratorio estados={estados} ubicaciones={ubicaciones} onPulsar={setSeleccionado} />
+
+        <Text style={estilos.suave}>Pulsa un puesto para ver su detalle, asignarlo o notificar una incidencia.</Text>
       </ScrollView>
 
       {seleccionado && (
-        <DetallePuesto
-          puesto={seleccionado}
-          dia={dia}
-          franja={franja}
-          onCerrar={() => setSeleccionado(null)}
-        />
+        <DetallePuesto puesto={seleccionado} dia={dia} franja={franja} onCerrar={() => setSeleccionado(null)} />
       )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  rejilla: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginTop: 8 },
-  puesto: { borderLeftWidth: 5 },
-  nombre: { color: colores.texto, fontWeight: '600', fontSize: 16 },
+  resumen: { gap: 8 },
+  leyenda: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  itemLeyenda: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  muestra: { width: 12, height: 12, borderRadius: 3 },
+  capital: { textTransform: 'capitalize' },
 })

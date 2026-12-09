@@ -40,7 +40,10 @@ export const AppProvider = ({ children }) => {
     setDatos((prev) => ({ ...prev, [clave]: funcion(prev[clave]) }))
   }
 
-  const value = { rol, setRol, usuario, setUsuario, datos, actualizar }
+  // Vuelve a los datos de ejemplo (útil antes de una demostración)
+  const restablecer = () => setDatos(DATOS_INICIALES)
+
+  const value = { rol, setRol, usuario, setUsuario, datos, actualizar, restablecer }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

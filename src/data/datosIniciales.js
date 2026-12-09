@@ -1,5 +1,8 @@
 export const ROLES = ['alumno', 'profesor', 'admin']
 
+// Nombre que se muestra de cada rol
+export const NOMBRE_ROL = { alumno: 'Alumno', profesor: 'Profesor', admin: 'Administrador' }
+
 export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
 
 // Cada turno ocupa una franja completa, así dos turnos se solapan si coinciden día y franja

@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { FlatList, Pressable, Text, TextInput, View, StyleSheet } from 'react-native'
+import { FlatList, Text, TextInput, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { ASIGNATURAS } from '../data/datosIniciales'
 import { aEntero } from '../utils/inventario'
 import { colores, estilos } from '../estilos'
 import Opciones from './Opciones'
+import Pulsable from './Pulsable'
+import { nuevoId } from '../utils/id'
 
 // Material del que cada asignatura necesita tener stock
 export default function Necesidades() {
@@ -34,7 +36,7 @@ export default function Necesidades() {
     }
     actualizar('necesidades', (lista) => [
       ...lista,
-      { id: Date.now().toString(), asignatura, materialId: material.id, cantidad: unidades },
+      { id: nuevoId(), asignatura, materialId: material.id, cantidad: unidades },
     ])
     setNombreMaterial('')
     setCantidad('1')
@@ -69,9 +71,9 @@ export default function Necesidades() {
                 placeholder="Unidades necesarias"
               />
               {error ? <Text style={estilos.error}>{error}</Text> : null}
-              <Pressable style={estilos.boton} onPress={anadir}>
+              <Pulsable style={estilos.boton} onPress={anadir}>
                 <Text style={estilos.botonTexto}>Añadir</Text>
-              </Pressable>
+              </Pulsable>
             </View>
           ) : (
             <Text style={estilos.suave}>Solo profesores y administrador indican el material necesario.</Text>
@@ -99,9 +101,9 @@ export default function Necesidades() {
                         </Text>
                       </View>
                       {puedeEditar && (
-                        <Pressable style={styles.quitar} onPress={() => quitar(n.id)}>
+                        <Pulsable style={styles.quitar} onPress={() => quitar(n.id)}>
                           <Text style={estilos.botonPeligroTexto}>Quitar</Text>
-                        </Pressable>
+                        </Pulsable>
                       )}
                     </View>
                   )

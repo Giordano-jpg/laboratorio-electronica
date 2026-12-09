@@ -1,8 +1,10 @@
-import { FlatList, Pressable, Text, TextInput, View, StyleSheet } from 'react-native'
+import { FlatList, Text, TextInput, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { AFORO_MAXIMO, DIAS } from '../data/datosIniciales'
 import { franjasLibres, plazasOcupadas, reservaDe } from '../utils/reservas'
 import { colores, estilos } from '../estilos'
+import Pulsable from '../components/Pulsable'
+import { nuevoId } from '../utils/id'
 
 export default function AccesoLibre() {
   const { rol, usuario, setUsuario, datos, actualizar } = useApp()
@@ -13,7 +15,7 @@ export default function AccesoLibre() {
   const reservar = (dia, franja) => {
     // El aforo se comprueba aquí además de desactivar el botón
     if (plazasOcupadas(datos.reservas, dia, franja) >= AFORO_MAXIMO) return
-    const nueva = { id: Date.now().toString(), dia, franja, alumno: nombre }
+    const nueva = { id: nuevoId(), dia, franja, alumno: nombre }
     actualizar('reservas', (reservas) => [...reservas, nueva])
   }
 
@@ -72,17 +74,17 @@ export default function AccesoLibre() {
                       </View>
                       {esAlumno &&
                         (mia ? (
-                          <Pressable style={styles.cancelar} onPress={() => cancelar(mia)}>
+                          <Pulsable style={styles.cancelar} onPress={() => cancelar(mia)}>
                             <Text style={estilos.botonPeligroTexto}>Cancelar</Text>
-                          </Pressable>
+                          </Pulsable>
                         ) : (
-                          <Pressable
+                          <Pulsable
                             style={[styles.reservar, (completo || !nombre) && styles.desactivado]}
                             disabled={completo || !nombre}
                             onPress={() => reservar(dia, franja)}
                           >
                             <Text style={estilos.botonTexto}>Reservar</Text>
-                          </Pressable>
+                          </Pulsable>
                         ))}
                     </View>
                   )

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { FlatList, Pressable, Text, TextInput, View, StyleSheet } from 'react-native'
+import { FlatList, Text, TextInput, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { stockBajo } from '../utils/inventario'
 import { colores, estilos } from '../estilos'
 import Opciones from './Opciones'
 import FormularioMaterial from './FormularioMaterial'
+import Pulsable from './Pulsable'
 
 const TODAS = 'Todas'
 const FILTROS = ['Todos', 'Stock bajo', 'Defectuosos']
@@ -61,9 +62,12 @@ export default function ListaMaterial() {
             <Opciones opciones={categorias} valor={categoriaActiva} onCambiar={setCategoria} />
             <Opciones opciones={FILTROS} valor={filtro} onCambiar={setFiltro} />
             {esAdmin ? (
-              <Pressable style={estilos.boton} onPress={() => abrirFormulario(null)}>
-                <Text style={estilos.botonTexto}>+ Nuevo material</Text>
-              </Pressable>
+              <>
+                <Pulsable style={estilos.boton} onPress={() => abrirFormulario(null)}>
+                  <Text style={estilos.botonTexto}>+ Nuevo material</Text>
+                </Pulsable>
+                <Text style={estilos.suave}>Pulsa un material para editarlo o darlo de baja.</Text>
+              </>
             ) : (
               <Text style={estilos.suave}>Solo el administrador puede modificar el inventario.</Text>
             )}
@@ -71,7 +75,7 @@ export default function ListaMaterial() {
         }
         ListEmptyComponent={<Text style={estilos.suave}>No hay material con esos filtros.</Text>}
         renderItem={({ item: m }) => (
-          <Pressable style={estilos.tarjeta} disabled={!esAdmin} onPress={() => abrirFormulario(m)}>
+          <Pulsable style={estilos.tarjeta} disabled={!esAdmin} onPress={() => abrirFormulario(m)}>
             <Text style={styles.nombre}>{m.nombre}</Text>
             <Text style={estilos.suave}>
               {m.categoria} · {m.ubicacion}
@@ -81,7 +85,7 @@ export default function ListaMaterial() {
             </Text>
             {stockBajo(m) && <Text style={styles.aviso}>Stock bajo</Text>}
             {m.estado === 'defectuoso' && <Text style={estilos.error}>Defectuoso</Text>}
-          </Pressable>
+          </Pulsable>
         )}
       />
 

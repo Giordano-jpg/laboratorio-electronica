@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "laboratorio-electronica",
+    "name": "Laboratorio de Electrónica",
     "slug": "laboratorio-electronica",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "laboratorioelectronica",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {},
     "android": {
       "adaptiveIcon": {
@@ -30,7 +30,8 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }

@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { FlatList, Pressable, Text, View, StyleSheet } from 'react-native'
+import { FlatList, Text, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { DIAS, FRANJAS } from '../data/datosIniciales'
 import FormularioTurno from '../components/FormularioTurno'
+import { confirmar } from '../utils/confirmar'
 import { colores, estilos } from '../estilos'
+import Pulsable from '../components/Pulsable'
 
 export default function Turnos() {
-  const { rol, datos } = useApp()
+  const { rol, datos, restablecer } = useApp()
   const [formularioAbierto, setFormularioAbierto] = useState(false)
   const [turnoSeleccionado, setTurnoSeleccionado] = useState(null)
 
@@ -31,12 +33,32 @@ export default function Turnos() {
         contentContainerStyle={estilos.contenido}
         ListHeaderComponent={
           esAdmin ? (
-            <Pressable style={estilos.boton} onPress={() => abrirFormulario(null)}>
-              <Text style={estilos.botonTexto}>+ Nuevo turno</Text>
-            </Pressable>
+            <View style={styles.cabecera}>
+              <Pulsable style={estilos.boton} onPress={() => abrirFormulario(null)}>
+                <Text style={estilos.botonTexto}>+ Nuevo turno</Text>
+              </Pulsable>
+              <Text style={estilos.suave}>Pulsa un turno para editarlo o eliminarlo.</Text>
+            </View>
           ) : (
             <Text style={estilos.suave}>Solo el administrador puede crear o editar turnos.</Text>
           )
+        }
+        ListFooterComponent={
+          esAdmin ? (
+            <Pulsable
+              style={[estilos.botonSecundario, styles.restablecer]}
+              onPress={() =>
+                confirmar(
+                  'Restablecer datos',
+                  'Se borrarán todos los cambios y se cargarán los datos de ejemplo.',
+                  restablecer,
+                  'Restablecer'
+                )
+              }
+            >
+              <Text style={estilos.botonSecundarioTexto}>Restablecer datos de ejemplo</Text>
+            </Pulsable>
+          ) : null
         }
         renderItem={({ item: dia }) => {
           const turnos = turnosDelDia(dia)
@@ -47,7 +69,7 @@ export default function Turnos() {
                 <Text style={estilos.suave}>Sin turnos</Text>
               ) : (
                 turnos.map((turno) => (
-                  <Pressable
+                  <Pulsable
                     key={turno.id}
                     style={estilos.tarjeta}
                     disabled={!esAdmin}
@@ -58,7 +80,7 @@ export default function Turnos() {
                     <Text style={estilos.suave}>
                       {turno.profesor} · Grupo {turno.grupo}
                     </Text>
-                  </Pressable>
+                  </Pulsable>
                 ))
               )}
             </View>
@@ -74,6 +96,8 @@ export default function Turnos() {
 }
 
 const styles = StyleSheet.create({
+  cabecera: { gap: 8 },
+  restablecer: { marginTop: 24 },
   dia: { marginTop: 12, gap: 6 },
   franja: { color: colores.primario, fontWeight: '600' },
 })

@@ -1,7 +1,9 @@
-import { FlatList, Pressable, Text, View, StyleSheet } from 'react-native'
+import { FlatList, Text, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { SIGUIENTE_ESTADO_PARTE } from '../utils/puestos'
 import { colores, estilos } from '../estilos'
+import Pulsable from './Pulsable'
+import { nuevoId } from '../utils/id'
 
 const ACCION_PARTE = { abierto: 'Iniciar reparación', 'en reparación': 'Marcar como resuelto' }
 
@@ -14,7 +16,7 @@ export default function Incidencias() {
 
   const abrirParte = (incidencia) => {
     const parte = {
-      id: Date.now().toString(),
+      id: nuevoId(),
       incidenciaId: incidencia.id,
       puestoId: incidencia.puestoId,
       fecha: new Date().toLocaleDateString('es-ES'),
@@ -58,14 +60,14 @@ export default function Incidencias() {
                 {parte ? `Parte: ${parte.estado}` : 'Sin parte de reparación'}
               </Text>
               {esAdmin && !parte && (
-                <Pressable style={estilos.boton} onPress={() => abrirParte(incidencia)}>
+                <Pulsable style={estilos.boton} onPress={() => abrirParte(incidencia)}>
                   <Text style={estilos.botonTexto}>Abrir parte de reparación</Text>
-                </Pressable>
+                </Pulsable>
               )}
               {esAdmin && parte && parte.estado !== 'resuelto' && (
-                <Pressable style={estilos.boton} onPress={() => avanzarParte(parte)}>
+                <Pulsable style={estilos.boton} onPress={() => avanzarParte(parte)}>
                   <Text style={estilos.botonTexto}>{ACCION_PARTE[parte.estado]}</Text>
-                </Pressable>
+                </Pulsable>
               )}
             </View>
           )
