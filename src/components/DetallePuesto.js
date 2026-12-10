@@ -87,18 +87,24 @@ export default function DetallePuesto({ puesto, dia, franja, onCerrar }) {
 
       <View style={styles.bloque}>
         <Text style={estilos.titulo}>Notificar incidencia</Text>
-        <TextInput
-          style={estilos.input}
-          value={descripcion}
-          onChangeText={setDescripcion}
-          placeholder="Qué le pasa al puesto"
-          multiline
-        />
-        {error ? <Text style={estilos.error}>{error}</Text> : null}
-        {enviada ? <Text style={estilos.suave}>Incidencia enviada. El administrador abrirá el parte.</Text> : null}
-        <Pulsable style={estilos.boton} onPress={notificar}>
-          <Text style={estilos.botonTexto}>Enviar incidencia</Text>
-        </Pulsable>
+        {/* tras enviar se quita el formulario: así una doble pulsación no la duplica */}
+        {enviada ? (
+          <Text style={estilos.suave}>Incidencia enviada. El administrador abrirá el parte.</Text>
+        ) : (
+          <>
+            <TextInput
+              style={estilos.input}
+              value={descripcion}
+              onChangeText={setDescripcion}
+              placeholder="Qué le pasa al puesto"
+              multiline
+            />
+            {error ? <Text style={estilos.error}>{error}</Text> : null}
+            <Pulsable style={estilos.boton} onPress={notificar}>
+              <Text style={estilos.botonTexto}>Enviar incidencia</Text>
+            </Pulsable>
+          </>
+        )}
       </View>
 
       <Pulsable style={estilos.botonSecundario} onPress={onCerrar}>
