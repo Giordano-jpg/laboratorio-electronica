@@ -6,6 +6,7 @@ import { confirmar } from '../utils/confirmar'
 import { estilos } from '../estilos'
 import HojaModal from './HojaModal'
 import Pulsable from './Pulsable'
+import Campo, { AvisoErrores } from './Campo'
 import { nuevoId } from '../utils/id'
 
 // material = null para dar de alta uno nuevo, o el material que se edita
@@ -17,24 +18,31 @@ export default function FormularioMaterial({ material, onCerrar }) {
   const [minimo, setMinimo] = useState(String(material?.minimo ?? 0))
   const [ubicacion, setUbicacion] = useState(material?.ubicacion ?? '')
   const [estado, setEstado] = useState(material?.estado ?? 'operativo')
-  const [error, setError] = useState('')
+  // Un aviso por campo (nombre, categoria, cantidad, minimo, ubicacion) y otro general para la baja
+  const [errores, setErrores] = useState({})
+  const [errorBaja, setErrorBaja] = useState('')
+
+  // Al escribir en un campo se quita su aviso
+  const cambiar = (campo, setValor) => (texto) => {
+    setValor(texto)
+    setErrores((e) => ({ ...e, [campo]: undefined }))
+  }
 
   const guardar = () => {
     const unidades = aEntero(cantidad)
     const stockMinimo = aEntero(minimo)
-    if (!nombre.trim() || !categoria.trim() || !ubicacion.trim()) {
-      setError('Rellena nombre, categoría y ubicación')
-      return
-    }
-    if (unidades === null || stockMinimo === null) {
-      setError('Cantidad y mínimo deben ser números enteros')
-      return
-    }
     const repetido = datos.material.some(
       (m) => m.id !== material?.id && m.nombre.toLowerCase() === nombre.trim().toLowerCase()
     )
-    if (repetido) {
-      setError('Ya existe un material con ese nombre')
+    const nuevosErrores = {}
+    if (!nombre.trim()) nuevosErrores.nombre = 'Escribe el nombre del material.'
+    else if (repetido) nuevosErrores.nombre = 'Ya existe un material con ese nombre.'
+    if (!categoria.trim()) nuevosErrores.categoria = 'Escribe la categoría, por ejemplo Componentes.'
+    if (unidades === null) nuevosErrores.cantidad = 'Escribe un número entero, sin decimales (0 o más).'
+    if (stockMinimo === null) nuevosErrores.minimo = 'Escribe un número entero, sin decimales (0 o más).'
+    if (!ubicacion.trim()) nuevosErrores.ubicacion = 'Escribe dónde se guarda, por ejemplo Armario A.'
+    if (Object.keys(nuevosErrores).length > 0) {
+      setErrores(nuevosErrores)
       return
     }
     const nuevo = {
@@ -54,7 +62,7 @@ export default function FormularioMaterial({ material, onCerrar }) {
 
   const eliminar = () => {
     if (datos.prestamos.some((p) => p.materialId === material.id && !p.devuelto)) {
-      setError('No se puede dar de baja: tiene préstamos sin devolver')
+      setErrorBaja('No se puede dar de baja: tiene préstamos sin devolver o pedidos sin entregar. Ciérralos primero en Préstamos.')
       return
     }
     confirmar('Dar de baja', '¿Seguro que quieres eliminar este material?', () => {
@@ -68,20 +76,48 @@ export default function FormularioMaterial({ material, onCerrar }) {
     <HojaModal onCerrar={onCerrar}>
       <Text style={estilos.titulo}>{material ? 'Editar material' : 'Nuevo material'}</Text>
 
-      <Text style={estilos.suave}>Nombre</Text>
-      <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} />
+      <Campo etiqueta="Nombre" error={errores.nombre}>
+        <TextInput
+          style={[estilos.input, errores.nombre && estilos.inputError]}
+          value={nombre}
+          onChangeText={cambiar('nombre', setNombre)}
+        />
+      </Campo>
 
-      <Text style={estilos.suave}>Categoría</Text>
-      <TextInput style={estilos.input} value={categoria} onChangeText={setCategoria} placeholder="Componentes, Instrumentos..." />
+      <Campo etiqueta="Categoría" error={errores.categoria}>
+        <TextInput
+          style={[estilos.input, errores.categoria && estilos.inputError]}
+          value={categoria}
+          onChangeText={cambiar('categoria', setCategoria)}
+          placeholder="Componentes, Instrumentos..."
+        />
+      </Campo>
 
-      <Text style={estilos.suave}>Cantidad en stock</Text>
-      <TextInput style={estilos.input} value={cantidad} onChangeText={setCantidad} keyboardType="numeric" />
+      <Campo etiqueta="Cantidad en stock" error={errores.cantidad}>
+        <TextInput
+          style={[estilos.input, errores.cantidad && estilos.inputError]}
+          value={cantidad}
+          onChangeText={cambiar('cantidad', setCantidad)}
+          keyboardType="numeric"
+        />
+      </Campo>
 
-      <Text style={estilos.suave}>Stock mínimo (por debajo se avisa)</Text>
-      <TextInput style={estilos.input} value={minimo} onChangeText={setMinimo} keyboardType="numeric" />
+      <Campo etiqueta="Stock mínimo (por debajo se avisa)" error={errores.minimo}>
+        <TextInput
+          style={[estilos.input, errores.minimo && estilos.inputError]}
+          value={minimo}
+          onChangeText={cambiar('minimo', setMinimo)}
+          keyboardType="numeric"
+        />
+      </Campo>
 
-      <Text style={estilos.suave}>Ubicación</Text>
-      <TextInput style={estilos.input} value={ubicacion} onChangeText={setUbicacion} />
+      <Campo etiqueta="Ubicación" error={errores.ubicacion}>
+        <TextInput
+          style={[estilos.input, errores.ubicacion && estilos.inputError]}
+          value={ubicacion}
+          onChangeText={cambiar('ubicacion', setUbicacion)}
+        />
+      </Campo>
 
       <View style={styles.interruptor}>
         <Text style={estilos.texto}>Marcar como defectuoso</Text>
@@ -91,7 +127,7 @@ export default function FormularioMaterial({ material, onCerrar }) {
         />
       </View>
 
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      <AvisoErrores errores={errores} general={errorBaja} />
 
       <Pulsable style={estilos.boton} onPress={guardar}>
         <Text style={estilos.botonTexto}>Guardar</Text>

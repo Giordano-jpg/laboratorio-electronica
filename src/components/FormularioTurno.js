@@ -1,45 +1,69 @@
 import { useState } from 'react'
 import { Text, TextInput } from 'react-native'
 import { useApp } from '../context/AppContext'
-import { ASIGNATURAS, DIAS, FRANJAS } from '../data/datosIniciales'
-import { haySolape } from '../utils/turnos'
+import { ASIGNATURAS, HORA_APERTURA, HORA_CIERRE, USUARIOS } from '../data/datosIniciales'
+import { turnoQueSolapa } from '../utils/turnos'
+import { formatoHora, tramo } from '../utils/fechas'
 import { confirmar } from '../utils/confirmar'
 import { estilos } from '../estilos'
 import HojaModal from './HojaModal'
 import Opciones from './Opciones'
 import Pulsable from './Pulsable'
+import SelectorFecha from './SelectorFecha'
+import Campo, { AvisoErrores } from './Campo'
 import { nuevoId } from '../utils/id'
 
-// turno = null para crear uno nuevo, o el turno que se edita
-export default function FormularioTurno({ turno, onCerrar }) {
+const DURACIONES = ['1 h', '2 h', '3 h', '4 h']
+// Los profesores son los usuarios con ese rol: se eligen tocando su nombre, sin escribirlo
+const PROFESORES = USUARIOS.filter((u) => u.rol === 'profesor').map((u) => u.nombre)
+
+// turno = null para crear uno nuevo, o el turno que se edita.
+// fechaInicial e inicioInicial: el día y la hora pulsados en el calendario, para un turno nuevo
+export default function FormularioTurno({ turno, fechaInicial, inicioInicial = HORA_APERTURA, onCerrar }) {
   const { datos, actualizar } = useApp()
   const [asignatura, setAsignatura] = useState(turno?.asignatura ?? ASIGNATURAS[0])
   const [profesor, setProfesor] = useState(turno?.profesor ?? '')
   const [grupo, setGrupo] = useState(turno?.grupo ?? '')
-  const [dia, setDia] = useState(turno?.dia ?? DIAS[0])
-  const [franja, setFranja] = useState(turno?.franja ?? FRANJAS[0])
-  const [error, setError] = useState('')
+  const [fecha, setFecha] = useState(turno?.fecha ?? fechaInicial)
+  const [inicio, setInicio] = useState(turno?.inicio ?? inicioInicial)
+  // Un turno nuevo dura 2 horas, o menos si antes empieza otra clase o cierra el laboratorio
+  const [duracion, setDuracion] = useState(() => {
+    if (turno) return turno.fin - turno.inicio
+    const siguientes = datos.turnos.filter((t) => t.fecha === fechaInicial && t.inicio > inicioInicial)
+    return Math.min(inicioInicial + 2, HORA_CIERRE, ...siguientes.map((t) => t.inicio)) - inicioInicial
+  })
+  // Un aviso por campo: profesor, grupo y horario
+  const [errores, setErrores] = useState({})
+  const fin = inicio + duracion
+
+  // Al tocar un campo se quita su aviso
+  const limpiar = (campo) => setErrores((e) => ({ ...e, [campo]: undefined }))
 
   const guardar = () => {
-    if (!profesor.trim() || !grupo.trim()) {
-      setError('Rellena el profesor y el grupo')
-      return
-    }
-    if (haySolape(datos.turnos, dia, franja, turno?.id)) {
-      setError(`Ya hay un turno el ${dia} de ${franja}`)
-      return
-    }
-    if (datos.reservas.some((r) => r.dia === dia && r.franja === franja)) {
-      setError('Hay reservas de acceso libre en esa franja')
-      return
+    const nuevosErrores = {}
+    if (!profesor) nuevosErrores.profesor = 'Toca el profesor que da la clase.'
+    if (!grupo.trim()) nuevosErrores.grupo = 'Escribe el grupo, por ejemplo A.'
+    if (fin > HORA_CIERRE) {
+      nuevosErrores.horario = `Termina a las ${formatoHora(fin)} y el laboratorio cierra a las ${formatoHora(HORA_CIERRE)}: acorta la duración o empieza antes.`
     }
     const nuevo = {
       id: turno?.id ?? nuevoId(),
       asignatura,
-      profesor: profesor.trim(),
+      profesor,
       grupo: grupo.trim(),
-      dia,
-      franja,
+      fecha,
+      inicio,
+      fin,
+    }
+    const choca = turnoQueSolapa(datos.turnos, nuevo, turno?.id)
+    if (!nuevosErrores.horario && choca) {
+      nuevosErrores.horario = `Se solapa con ${choca.asignatura}, que ese día es de ${tramo(choca.inicio, choca.fin)}.`
+    } else if (!nuevosErrores.horario && datos.reservas.some((r) => r.fecha === fecha && inicio <= r.hora && r.hora < fin)) {
+      nuevosErrores.horario = 'Hay alumnos con reserva de acceso libre a esas horas: elige otras.'
+    }
+    if (Object.keys(nuevosErrores).length > 0) {
+      setErrores(nuevosErrores)
+      return
     }
     actualizar('turnos', (turnos) =>
       turno ? turnos.map((t) => (t.id === turno.id ? nuevo : t)) : [...turnos, nuevo]
@@ -62,19 +86,55 @@ export default function FormularioTurno({ turno, onCerrar }) {
       <Text style={estilos.suave}>Asignatura</Text>
       <Opciones opciones={ASIGNATURAS} valor={asignatura} onCambiar={setAsignatura} />
 
-      <Text style={estilos.suave}>Profesor</Text>
-      <TextInput style={estilos.input} value={profesor} onChangeText={setProfesor} placeholder="Nombre del profesor" />
+      <Campo etiqueta="Profesor" error={errores.profesor}>
+        <Opciones
+          opciones={PROFESORES}
+          valor={profesor}
+          onCambiar={(nombre) => {
+            setProfesor(nombre)
+            limpiar('profesor')
+          }}
+        />
+      </Campo>
 
-      <Text style={estilos.suave}>Grupo</Text>
-      <TextInput style={estilos.input} value={grupo} onChangeText={setGrupo} placeholder="Por ejemplo, A" />
+      <Campo etiqueta="Grupo" error={errores.grupo}>
+        <TextInput
+          style={[estilos.input, errores.grupo && estilos.inputError]}
+          value={grupo}
+          onChangeText={(texto) => {
+            setGrupo(texto)
+            limpiar('grupo')
+          }}
+          placeholder="Por ejemplo, A"
+        />
+      </Campo>
 
-      <Text style={estilos.suave}>Día</Text>
-      <Opciones opciones={DIAS} valor={dia} onCambiar={setDia} />
+      <Campo etiqueta="Fecha y hora" error={errores.horario}>
+        <SelectorFecha
+          fecha={fecha}
+          inicio={inicio}
+          fin={fin}
+          ignorarTurno={turno?.id}
+          onCambiar={(nuevaFecha, nuevoInicio) => {
+            setFecha(nuevaFecha)
+            setInicio(nuevoInicio)
+            limpiar('horario')
+          }}
+        />
+      </Campo>
 
-      <Text style={estilos.suave}>Franja horaria</Text>
-      <Opciones opciones={FRANJAS} valor={franja} onCambiar={setFranja} />
+      <Campo etiqueta="Duración">
+        <Opciones
+          opciones={DURACIONES}
+          valor={`${duracion} h`}
+          onCambiar={(texto) => {
+            setDuracion(Number(texto.split(' ')[0]))
+            limpiar('horario')
+          }}
+        />
+      </Campo>
 
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      <AvisoErrores errores={errores} />
 
       <Pulsable style={estilos.boton} onPress={guardar}>
         <Text style={estilos.botonTexto}>Guardar</Text>

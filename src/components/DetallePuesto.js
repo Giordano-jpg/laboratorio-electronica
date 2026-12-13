@@ -1,23 +1,24 @@
 import { useState } from 'react'
 import { Text, TextInput, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
-import { NOMBRE_ROL } from '../data/datosIniciales'
 import { estadoPuesto, reservasSinPuesto, turnoEn } from '../utils/puestos'
+import { fechaLarga, mayuscula, tramo } from '../utils/fechas'
 import { estilos } from '../estilos'
 import HojaModal from './HojaModal'
 import Pulsable from './Pulsable'
+import Campo from './Campo'
 import { nuevoId } from '../utils/id'
 
-export default function DetallePuesto({ puesto, dia, franja, onCerrar }) {
+export default function DetallePuesto({ puesto, fecha, hora, onCerrar }) {
   const { rol, usuario, datos, actualizar } = useApp()
   const [descripcion, setDescripcion] = useState('')
   const [error, setError] = useState('')
   const [enviada, setEnviada] = useState(false)
 
   const esAdmin = rol === 'admin'
-  const actual = estadoPuesto(datos, puesto, dia, franja)
-  const turno = turnoEn(datos, dia, franja)
-  const pendientes = reservasSinPuesto(datos, dia, franja)
+  const actual = estadoPuesto(datos, puesto, fecha, hora)
+  const turno = turnoEn(datos, fecha, hora)
+  const pendientes = reservasSinPuesto(datos, fecha, hora)
 
   // tipo: 'turno' o 'reserva'; refId: id del turno o de la reserva
   const asignar = (tipo, refId) => {
@@ -33,14 +34,14 @@ export default function DetallePuesto({ puesto, dia, franja, onCerrar }) {
 
   const notificar = () => {
     if (!descripcion.trim()) {
-      setError('Describe el problema')
+      setError('Escribe qué le pasa al puesto antes de enviarla.')
       return
     }
     const incidencia = {
       id: nuevoId(),
       puestoId: puesto.id,
       descripcion: descripcion.trim(),
-      autor: rol === 'alumno' ? usuario : NOMBRE_ROL[rol],
+      autor: usuario.nombre,
       fecha: new Date().toLocaleDateString('es-ES'),
     }
     actualizar('incidencias', (lista) => [...lista, incidencia])
@@ -53,7 +54,7 @@ export default function DetallePuesto({ puesto, dia, franja, onCerrar }) {
     <HojaModal onCerrar={onCerrar}>
       <Text style={estilos.titulo}>{puesto.nombre}</Text>
       <Text style={estilos.texto}>
-        {dia}, {franja}: {actual.estado}
+        {mayuscula(fechaLarga(fecha))}, {tramo(hora, hora + 1)}: {actual.estado}
         {actual.detalle ? ` (${actual.detalle})` : ''}
       </Text>
 
@@ -64,7 +65,7 @@ export default function DetallePuesto({ puesto, dia, franja, onCerrar }) {
             <Text style={estilos.suave}>Puesto cerrado hasta que se resuelva su parte de reparación.</Text>
           )}
           {actual.estado === 'libre' && !turno && pendientes.length === 0 && (
-            <Text style={estilos.suave}>No hay clase ni reservas pendientes de puesto en esta franja.</Text>
+            <Text style={estilos.suave}>No hay clase ni reservas pendientes de puesto a esta hora.</Text>
           )}
           {actual.estado === 'libre' && turno && (
             <Pulsable style={estilos.boton} onPress={() => asignar('turno', turno.id)}>
@@ -92,14 +93,18 @@ export default function DetallePuesto({ puesto, dia, franja, onCerrar }) {
           <Text style={estilos.suave}>Incidencia enviada. El administrador abrirá el parte.</Text>
         ) : (
           <>
-            <TextInput
-              style={estilos.input}
-              value={descripcion}
-              onChangeText={setDescripcion}
-              placeholder="Qué le pasa al puesto"
-              multiline
-            />
-            {error ? <Text style={estilos.error}>{error}</Text> : null}
+            <Campo error={error}>
+              <TextInput
+                style={[estilos.input, error && estilos.inputError]}
+                value={descripcion}
+                onChangeText={(texto) => {
+                  setDescripcion(texto)
+                  setError('')
+                }}
+                placeholder="Qué le pasa al puesto"
+                multiline
+              />
+            </Campo>
             <Pulsable style={estilos.boton} onPress={notificar}>
               <Text style={estilos.botonTexto}>Enviar incidencia</Text>
             </Pulsable>

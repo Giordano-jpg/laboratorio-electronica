@@ -42,6 +42,8 @@ export const estilos = StyleSheet.create({
     color: colores.texto,
     backgroundColor: colores.tarjeta,
   },
+  // Campo con un error: borde rojo (el aviso va debajo, con el componente Campo)
+  inputError: { borderColor: colores.peligro, borderWidth: 2 },
   boton: {
     backgroundColor: colores.primario,
     paddingVertical: 12,

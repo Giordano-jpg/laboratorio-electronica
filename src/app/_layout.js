@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 import { DefaultTheme, ThemeProvider } from 'expo-router'
 import { Tabs } from 'expo-router/js-tabs'
 import { AppProvider } from '../context/AppContext'
-import SelectorRol from '../components/SelectorRol'
+import SelectorUsuario from '../components/SelectorUsuario'
 
 // Iconos nativos: SF Symbols en iOS y Material Symbols en Android y web
 const icono = (ios, android) => {
@@ -18,7 +18,7 @@ export default function RootLayout() {
     <AppProvider>
       <ThemeProvider value={DefaultTheme}>
         <StatusBar style="dark" />
-        <Tabs screenOptions={{ headerRight: () => <SelectorRol /> }}>
+        <Tabs screenOptions={{ headerRight: () => <SelectorUsuario /> }}>
           <Tabs.Screen name="index" options={{ title: 'Turnos', tabBarIcon: icono('calendar', 'calendar_month') }} />
           <Tabs.Screen name="libre" options={{ title: 'Acceso libre', tabBarIcon: icono('clock', 'schedule') }} />
           <Tabs.Screen name="inventario" options={{ title: 'Inventario', tabBarIcon: icono('shippingbox', 'inventory_2') }} />

@@ -1,15 +1,8 @@
-import { FRANJAS } from '../data/datosIniciales'
-
-// Franjas de un día en las que no hay clase
-export function franjasLibres(turnos, dia) {
-  return FRANJAS.filter((franja) => !turnos.some((t) => t.dia === dia && t.franja === franja))
+export function plazasOcupadas(reservas, fecha, hora) {
+  return reservas.filter((r) => r.fecha === fecha && r.hora === hora).length
 }
 
-export function plazasOcupadas(reservas, dia, franja) {
-  return reservas.filter((r) => r.dia === dia && r.franja === franja).length
-}
-
-// La reserva de un alumno en una franja, si la tiene
-export function reservaDe(reservas, dia, franja, alumno) {
-  return reservas.find((r) => r.dia === dia && r.franja === franja && r.alumno === alumno)
+// La reserva de un alumno a una hora, si la tiene
+export function reservaDe(reservas, fecha, hora, alumno) {
+  return reservas.find((r) => r.fecha === fecha && r.hora === hora && r.alumno === alumno)
 }

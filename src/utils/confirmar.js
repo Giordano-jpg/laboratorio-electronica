@@ -11,3 +11,12 @@ export function confirmar(titulo, mensaje, alAceptar, textoBoton = 'Aceptar') {
     { text: textoBoton, style: 'destructive', onPress: alAceptar },
   ])
 }
+
+// Aviso con un solo botón (en el navegador, window.alert)
+export function avisar(titulo, mensaje) {
+  if (Platform.OS === 'web') {
+    window.alert(`${titulo}\n${mensaje}`)
+    return
+  }
+  Alert.alert(titulo, mensaje)
+}

@@ -1,12 +1,20 @@
-export const ROLES = ['alumno', 'profesor', 'admin']
+import { hoy, laborableDesde, lunesDe, sumarDias } from '../utils/fechas'
 
-// Nombre que se muestra de cada rol
-export const NOMBRE_ROL = { alumno: 'Alumno', profesor: 'Profesor', admin: 'Administrador' }
+// Usuarios de ejemplo. No hay login: se cambia de uno a otro con el botón de la cabecera
+// (en una versión real habría autenticación). cargo es lo que se muestra junto al nombre.
+export const USUARIOS = [
+  { id: 'u1', nombre: 'Carlos Medina', rol: 'admin', cargo: 'Administrador' },
+  { id: 'u2', nombre: 'Jesús Hermoso', rol: 'profesor', cargo: 'Profesor' },
+  { id: 'u3', nombre: 'Marta Ruiz', rol: 'profesor', cargo: 'Profesora' },
+  { id: 'u4', nombre: 'Ana Gil', rol: 'profesor', cargo: 'Profesora' },
+  { id: 'u5', nombre: 'Lucía Martín', rol: 'alumno', cargo: 'Alumna' },
+  { id: 'u6', nombre: 'Pablo Sanz', rol: 'alumno', cargo: 'Alumno' },
+  { id: 'u7', nombre: 'Irene Gómez', rol: 'alumno', cargo: 'Alumna' },
+]
 
-export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
-
-// Cada turno ocupa una franja completa, así dos turnos se solapan si coinciden día y franja
-export const FRANJAS = ['09:00-11:00', '11:00-13:00', '15:00-17:00', '17:00-19:00']
+// Horario del laboratorio, de lunes a viernes: los turnos y las reservas van por horas en punto
+export const HORA_APERTURA = 9
+export const HORA_CIERRE = 19
 
 export const AFORO_MAXIMO = 6
 
@@ -16,11 +24,14 @@ export const ASIGNATURAS = [
   'Microcontroladores',
 ]
 
+// Los turnos de ejemplo se ponen en la semana en que se abre la app por primera vez
+const LUNES = lunesDe(laborableDesde(hoy()))
+
 export const DATOS_INICIALES = {
   turnos: [
-    { id: 't1', asignatura: 'Electrónica Analógica', profesor: 'Marta Ruiz', grupo: 'A', dia: 'Lunes', franja: '09:00-11:00' },
-    { id: 't2', asignatura: 'Sistemas Digitales', profesor: 'Luis Prado', grupo: 'B', dia: 'Martes', franja: '11:00-13:00' },
-    { id: 't3', asignatura: 'Microcontroladores', profesor: 'Ana Gil', grupo: 'A', dia: 'Jueves', franja: '15:00-17:00' },
+    { id: 't1', asignatura: 'Electrónica Analógica', profesor: 'Marta Ruiz', grupo: 'A', fecha: LUNES, inicio: 9, fin: 11 },
+    { id: 't2', asignatura: 'Sistemas Digitales', profesor: 'Jesús Hermoso', grupo: 'B', fecha: sumarDias(LUNES, 1), inicio: 11, fin: 13 },
+    { id: 't3', asignatura: 'Microcontroladores', profesor: 'Ana Gil', grupo: 'A', fecha: sumarDias(LUNES, 3), inicio: 15, fin: 17 },
   ],
   reservas: [],
   material: [
@@ -29,7 +40,10 @@ export const DATOS_INICIALES = {
     { id: 'm3', nombre: 'Arduino UNO', categoria: 'Placas', cantidad: 4, minimo: 5, estado: 'operativo', ubicacion: 'Armario B' },
   ],
   necesidades: [],
-  prestamos: [],
+  // Un pedido de ejemplo para ver cómo lo entrega o lo rechaza el administrador
+  prestamos: [
+    { id: 'pr1', materialId: 'm3', persona: 'Pablo Sanz', cantidad: 1, fecha: new Date().toLocaleDateString('es-ES'), pedido: true, devuelto: false },
+  ],
   puestos: [
     { id: 'p1', nombre: 'Puesto 1', estado: 'libre' },
     { id: 'p2', nombre: 'Puesto 2', estado: 'libre' },
@@ -39,6 +53,17 @@ export const DATOS_INICIALES = {
     { id: 'p6', nombre: 'Puesto 6', estado: 'libre' },
   ],
   asignaciones: [],
-  incidencias: [],
-  partes: [],
+  // Una incidencia de ejemplo, ya reparada, para poder probar a eliminarla
+  incidencias: [
+    {
+      id: 'i1',
+      puestoId: 'p4',
+      descripcion: 'La fuente de alimentación no enciende',
+      autor: 'Marta Ruiz',
+      fecha: new Date().toLocaleDateString('es-ES'),
+    },
+  ],
+  partes: [
+    { id: 'pa1', incidenciaId: 'i1', puestoId: 'p4', fecha: new Date().toLocaleDateString('es-ES'), estado: 'resuelto' },
+  ],
 }

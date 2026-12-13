@@ -1,6 +1,7 @@
 import { FlatList, Text, View, StyleSheet } from 'react-native'
 import { useApp } from '../context/AppContext'
 import { SIGUIENTE_ESTADO_PARTE } from '../utils/puestos'
+import { confirmar } from '../utils/confirmar'
 import { colores, estilos } from '../estilos'
 import Pulsable from './Pulsable'
 import { nuevoId } from '../utils/id'
@@ -31,6 +32,14 @@ export default function Incidencias() {
     )
   }
 
+  // Borra la incidencia y su parte, si lo tiene (si el puesto estaba averiado, vuelve a estar disponible)
+  const eliminar = (incidencia) => {
+    confirmar('Eliminar incidencia', 'Se borrarán la incidencia y su parte de reparación.', () => {
+      actualizar('incidencias', (lista) => lista.filter((i) => i.id !== incidencia.id))
+      actualizar('partes', (lista) => lista.filter((p) => p.incidenciaId !== incidencia.id))
+    }, 'Eliminar')
+  }
+
   // Las más recientes primero
   const ordenadas = [...datos.incidencias].reverse()
 
@@ -43,7 +52,7 @@ export default function Incidencias() {
         ListHeaderComponent={
           <Text style={estilos.suave}>
             Las incidencias se notifican desde el mapa, pulsando un puesto. El administrador abre el parte de
-            reparación y el puesto queda averiado hasta que se resuelve.
+            reparación y el puesto queda averiado hasta que se resuelve. También puede eliminarlas.
           </Text>
         }
         ListEmptyComponent={<Text style={estilos.suave}>No hay incidencias.</Text>}
@@ -69,6 +78,11 @@ export default function Incidencias() {
                   <Text style={estilos.botonTexto}>{ACCION_PARTE[parte.estado]}</Text>
                 </Pulsable>
               )}
+              {esAdmin && (
+                <Pulsable style={[estilos.botonPeligro, styles.eliminar]} onPress={() => eliminar(incidencia)}>
+                  <Text style={estilos.botonPeligroTexto}>Eliminar incidencia</Text>
+                </Pulsable>
+              )}
             </View>
           )
         }}
@@ -80,4 +94,5 @@ export default function Incidencias() {
 const styles = StyleSheet.create({
   nombre: { color: colores.texto, fontWeight: '600', fontSize: 16 },
   pendiente: { color: colores.aviso, fontWeight: '600' },
+  eliminar: { marginTop: 6 },
 })
