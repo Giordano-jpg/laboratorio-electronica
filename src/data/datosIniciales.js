@@ -24,15 +24,29 @@ export const ASIGNATURAS = [
   'Microcontroladores',
 ]
 
-// Los turnos de ejemplo se ponen en la semana en que se abre la app por primera vez
+// Horario de ejemplo: cada asignatura tiene su clase fija a la misma hora todas las semanas.
+// dia: 0 = lunes ... 4 = viernes. Se pone desde 4 semanas antes hasta 12 después de la semana
+// en que se abre la app; cada clase es un turno con su fecha, así se puede cambiar o quitar una sola.
+const HORARIO = [
+  { asignatura: 'Electrónica Analógica', profesor: 'Marta Ruiz', grupo: 'A', dia: 0, inicio: 9, fin: 11 },
+  { asignatura: 'Sistemas Digitales', profesor: 'Jesús Hermoso', grupo: 'B', dia: 1, inicio: 11, fin: 13 },
+  { asignatura: 'Microcontroladores', profesor: 'Ana Gil', grupo: 'A', dia: 3, inicio: 15, fin: 17 },
+]
+const SEMANAS_ANTES = 4
+const SEMANAS_DESPUES = 12
 const LUNES = lunesDe(laborableDesde(hoy()))
 
+const turnosDeEjemplo = []
+for (let semana = -SEMANAS_ANTES; semana <= SEMANAS_DESPUES; semana++) {
+  HORARIO.forEach(({ dia, ...clase }, n) => {
+    // Los de esta semana son t1, t2 y t3; los de otras semanas llevan además su número de semana
+    const id = semana === 0 ? `t${n + 1}` : `t${n + 1}-s${semana}`
+    turnosDeEjemplo.push({ id, ...clase, fecha: sumarDias(LUNES, semana * 7 + dia) })
+  })
+}
+
 export const DATOS_INICIALES = {
-  turnos: [
-    { id: 't1', asignatura: 'Electrónica Analógica', profesor: 'Marta Ruiz', grupo: 'A', fecha: LUNES, inicio: 9, fin: 11 },
-    { id: 't2', asignatura: 'Sistemas Digitales', profesor: 'Jesús Hermoso', grupo: 'B', fecha: sumarDias(LUNES, 1), inicio: 11, fin: 13 },
-    { id: 't3', asignatura: 'Microcontroladores', profesor: 'Ana Gil', grupo: 'A', fecha: sumarDias(LUNES, 3), inicio: 15, fin: 17 },
-  ],
+  turnos: turnosDeEjemplo,
   reservas: [],
   material: [
     { id: 'm1', nombre: 'Resistencia 1kΩ', categoria: 'Componentes', cantidad: 200, minimo: 50, estado: 'operativo', ubicacion: 'Armario A' },

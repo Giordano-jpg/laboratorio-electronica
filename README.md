@@ -52,6 +52,7 @@ La app tiene cuatro pestañas, una por cada módulo del enunciado.
 - **Calendario como el de Google Calendar**, con tres vistas: **Mes**, **Semana** (de lunes a viernes, por horas) y **Día**. Las flechas avanzan o retroceden y «Hoy» vuelve a la fecha actual. Al pulsar un día del mes o de la semana se abre ese día.
 - Cada clase aparece como un bloque de color que ocupa sus horas, con asignatura, profesor y grupo.
 - **Crear, editar y eliminar** turnos: el administrador pulsa una hora libre del calendario (o «+ Nuevo turno») y el formulario sale con ese día y esa hora, y el profesor se elige de la lista. Para cambiarlos, el campo «Fecha y hora» abre el mismo calendario y se toca la nueva hora; la duración se elige aparte (de 1 a 4 horas). Antes de eliminar se pide confirmación.
+- **Horario fijo de ejemplo:** cada asignatura tiene su clase a la misma hora todas las semanas, desde 4 semanas antes hasta 12 después de la semana actual. Cada clase es un turno con su fecha, así que se puede cambiar o eliminar una sola.
 - **Sin solapamientos:** no se permiten dos turnos el mismo día con horas que se crucen. Tampoco se puede poner un turno a una hora que ya tiene reservas de acceso libre.
 
 ### 2. Acceso libre
